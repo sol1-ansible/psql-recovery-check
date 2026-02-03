@@ -1,0 +1,25 @@
+---
+# Installation settings
+pg_recovery_check_install_dir: /opt/pg_recovery_check
+pg_recovery_check_binary_url: ""  # URL to download binary from
+pg_recovery_check_binary_local_path: ""  # Path to local binary file
+
+# PostgreSQL connection settings
+pg_recovery_check_user: "haproxy"
+pg_recovery_check_password: ""
+pg_recovery_check_host: "localhost"
+pg_recovery_check_port: 5432
+pg_recovery_check_dbname: "postgres"
+pg_recovery_check_sslmode: "disable"
+pg_recovery_check_timeout: "2s"
+
+# Output and behavior settings
+pg_recovery_check_mode: "silent"  # silent, screen, smart, debug
+pg_recovery_check_statedir: "/var/run/pg_recovery_check"
+pg_recovery_check_argmode: "default"  # default or haproxy for positional args
+
+# File ownership
+pg_recovery_check_owner: "root"
+pg_recovery_check_group: "root"
+pg_recovery_check_binary_mode: "0755"
+pg_recovery_check_config_mode: "0644"

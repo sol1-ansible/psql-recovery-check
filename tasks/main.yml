@@ -1,0 +1,71 @@
+---
+- name: Debug - Display pg_recovery_check role variables
+  ansible.builtin.debug:
+    msg:
+      - "Installation directory: {{ pg_recovery_check_install_dir }}"
+      - "Binary local path: {{ pg_recovery_check_binary_local_path }}"
+      - "Binary URL: {{ pg_recovery_check_binary_url }}"
+      - "PostgreSQL host: {{ pg_recovery_check_host }}"
+      - "PostgreSQL port: {{ pg_recovery_check_port }}"
+      - "PostgreSQL user: {{ pg_recovery_check_user }}"
+      - "PostgreSQL password: {{ 'set' if pg_recovery_check_password | length > 0 else 'not set' }}"
+      - "PostgreSQL dbname: {{ pg_recovery_check_dbname }}"
+      - "SSL mode: {{ pg_recovery_check_sslmode }}"
+      - "Timeout: {{ pg_recovery_check_timeout }}"
+      - "Mode: {{ pg_recovery_check_mode }}"
+      - "Argmode: {{ pg_recovery_check_argmode }}"
+      - "State directory: {{ pg_recovery_check_statedir }}"
+      - "Owner: {{ pg_recovery_check_owner }}"
+      - "Group: {{ pg_recovery_check_group }}"
+      - "Binary permissions: {{ pg_recovery_check_binary_mode }}"
+      - "Config permissions: {{ pg_recovery_check_config_mode }}"
+
+- name: Create pg_recovery_check installation directory
+  ansible.builtin.file:
+    path: "{{ pg_recovery_check_install_dir }}"
+    state: directory
+    owner: "{{ pg_recovery_check_owner }}"
+    group: "{{ pg_recovery_check_group }}"
+    mode: "0755"
+
+- name: Copy pg_recovery_check binary from local path
+  ansible.builtin.copy:
+    src: "{{ pg_recovery_check_binary_local_path }}"
+    dest: "{{ pg_recovery_check_install_dir }}/pg_recovery_check"
+    owner: "{{ pg_recovery_check_owner }}"
+    group: "{{ pg_recovery_check_group }}"
+    mode: "{{ pg_recovery_check_binary_mode }}"
+  when: pg_recovery_check_binary_local_path | length > 0
+
+- name: Download pg_recovery_check binary from URL
+  ansible.builtin.get_url:
+    url: "{{ pg_recovery_check_binary_url }}"
+    dest: "{{ pg_recovery_check_install_dir }}/pg_recovery_check"
+    owner: "{{ pg_recovery_check_owner }}"
+    group: "{{ pg_recovery_check_group }}"
+    mode: "{{ pg_recovery_check_binary_mode }}"
+  when:
+    - pg_recovery_check_binary_url | length > 0
+    - pg_recovery_check_binary_local_path | length == 0
+
+- name: Deploy pg_recovery_check configuration
+  ansible.builtin.template:
+    src: pg_recovery_check.conf.j2
+    dest: "{{ pg_recovery_check_install_dir }}/pg_recovery_check.conf"
+    owner: "{{ pg_recovery_check_owner }}"
+    group: "{{ pg_recovery_check_group }}"
+    mode: "{{ pg_recovery_check_config_mode }}"
+
+- name: Create state directory for smart mode
+  ansible.builtin.file:
+    path: "{{ pg_recovery_check_statedir }}"
+    state: directory
+    owner: "{{ pg_recovery_check_owner }}"
+    group: "{{ pg_recovery_check_group }}"
+    mode: "0755"
+
+- name: Verify pg_recovery_check installation
+  ansible.builtin.command: "{{ pg_recovery_check_install_dir }}/pg_recovery_check --version"
+  register: pg_recovery_check_version_output
+  changed_when: false
+  failed_when: pg_recovery_check_version_output.rc != 0

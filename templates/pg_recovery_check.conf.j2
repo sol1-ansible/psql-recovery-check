@@ -1,0 +1,26 @@
+# PostgreSQL Recovery Check Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# PostgreSQL Connection Settings
+user={{ pg_recovery_check_user }}
+{% if pg_recovery_check_password | length > 0 %}
+password={{ pg_recovery_check_password }}
+{% endif %}
+host={{ pg_recovery_check_host }}
+port={{ pg_recovery_check_port }}
+dbname={{ pg_recovery_check_dbname }}
+sslmode={{ pg_recovery_check_sslmode }}
+timeout={{ pg_recovery_check_timeout }}
+
+# Check Mode
+# Options: silent, screen, smart, debug
+mode={{ pg_recovery_check_mode }}
+
+# Argument Mode (for HAProxy compatibility)
+# Options: default, haproxy
+argmode={{ pg_recovery_check_argmode }}
+
+# State Directory (for smart mode)
+{% if pg_recovery_check_statedir | length > 0 %}
+statedir={{ pg_recovery_check_statedir }}
+{% endif %}

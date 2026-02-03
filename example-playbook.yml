@@ -1,0 +1,28 @@
+---
+- name: Deploy pg_recovery_check to HAProxy servers
+  hosts: haproxy_servers
+  become: yes
+  
+  vars:
+    # Provide the path to your compiled binary
+    pg_recovery_check_binary_local_path: "pg_recovery_check"
+    
+    # PostgreSQL connection settings
+    pg_recovery_check_host: "192.168.1.10"
+    pg_recovery_check_user: "haproxy"
+    pg_recovery_check_password: ""  # Empty for passwordless
+    pg_recovery_check_dbname: "postgres"
+    pg_recovery_check_sslmode: "disable"
+    
+    # Use smart mode for HAProxy with state persistence
+    pg_recovery_check_mode: "smart"
+    pg_recovery_check_argmode: "haproxy"
+    pg_recovery_check_statedir: "/var/run/pg_recovery_check"
+    
+    # Run as haproxy user
+    pg_recovery_check_owner: "haproxy"
+    pg_recovery_check_group: "haproxy"
+
+  roles:
+    - pg_recovery_check
+
